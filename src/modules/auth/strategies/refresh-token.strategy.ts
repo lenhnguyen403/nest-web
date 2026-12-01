@@ -12,11 +12,10 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
         private prisma: PrismaService,
         private configService: ConfigService
     ) {
-
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: configService.get<string>('JWT_REFRESH_SECRET'),
+            secretOrKey: configService.get<string>('JWT_REFRESH_SECRET')!,
             passReqToCallback: true,
         })
     }

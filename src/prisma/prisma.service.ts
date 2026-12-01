@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@prisma/client/extension';
+import { PrismaClient } from '../../generated/prisma/index.js';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
@@ -32,16 +32,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
             throw new Error("Cannot clean database in production")
         }
 
-        const models = Reflect.ownKeys(this).filter(
-            (key) => typeof key === 'string' && !key.startsWith('_'),
-        );
-
-        return Promise.all(
-            models.map((modelKey) => {
-                if (typeof modelKey === 'string') {
-                    return this[modelKey].deleteMany();
-                }
-            })
-        )
+        return this.$transaction([
+            this.payment.deleteMany(),
+            this.orderItem.deleteMany(),
+            this.order.deleteMany(),
+            this.cartItem.deleteMany(),
+            this.cart.deleteMany(),
+            this.product.deleteMany(),
+            this.category.deleteMany(),
+            this.user.deleteMany(),
+        ]);
     }
 }

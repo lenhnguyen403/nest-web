@@ -64,7 +64,6 @@ model Product {
 
     createdAt  DateTime   @default(now())
     updatedAt  DateTime   @updatedAt
-    cartItemId String
     cartItems  CartItem[]
 
     @@index([sku])

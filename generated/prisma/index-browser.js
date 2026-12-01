@@ -143,8 +143,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   isActive: 'isActive',
   categoryId: 'categoryId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  cartItemId: 'cartItemId'
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.CategoryScalarFieldEnum = {
