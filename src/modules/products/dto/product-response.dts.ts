@@ -46,10 +46,10 @@ export class ProductResponseDto {
     imageUrl: string | null;
 
     @ApiProperty({
-        description: 'Product category',
-        example: 'Electronics',
+        description: 'Category ID',
+        example: 'd483c0c9-5998-4f9f-84cf-39fc3367e765',
     })
-    category: string | null;
+    categoryId: string | null;
 
     @ApiProperty({
         description: 'Indicates whether the product is active or not',

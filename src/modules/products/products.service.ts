@@ -53,7 +53,7 @@ export class ProductsService {
         return {
             ...product,
             price: Number(product.price),
-            category: product.category.name,
+            categoryId: product.category.id,
         }
     }
 
