@@ -57,8 +57,9 @@ async function bootstrap() {
       'JWT-refresh'
     )
     .addServer('http://localhost:3001', 'Development Server')
+    .addServer('https://nest-web-5sko.onrender.com', "Production Server")
     .build()
-    
+
   const document = SwaggerModule.createDocument(app, config)
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
