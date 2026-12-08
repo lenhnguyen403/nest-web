@@ -62,8 +62,8 @@ export class CreateProductDto {
     imageUrl?: string
 
     @ApiProperty({
-        description: 'Product category',
-        example: 'Electronics',
+        description: 'Category ID',
+        example: 'd483c0c9-5998-4f9f-84cf-39fc3367e765',
         required: false
     })
     @IsString()
