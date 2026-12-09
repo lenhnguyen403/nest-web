@@ -7,11 +7,11 @@ import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './modules/users/users.module.js';
 import { CategoryModule } from './modules/category/category.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
-import { OrdersController } from './modules/orders/orders.controller.js';
-import { OrdersService } from './modules/orders/orders.service.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { CartModule } from './modules/cart/cart.module.js';
 
 @Module({
   imports: [
@@ -27,11 +27,18 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
     AuthModule,
     UsersModule,
     CategoryModule,
+    CartModule,
     ProductsModule,
     OrdersModule,
     PaymentsModule
   ],
-  controllers: [AppController, OrdersController],
-  providers: [AppService, OrdersService],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard
+    }
+  ],
 })
 export class AppModule { }

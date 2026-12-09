@@ -1,13 +1,17 @@
+// Refresh Token Strategy
+import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { ExtractJwt, Strategy } from "passport-jwt";
 import { PrismaService } from "../../../prisma/prisma.service.js";
-import { ConfigService } from "@nestjs/config";
 import { Request } from "express";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import bcrypt from 'bcrypt'
 
 @Injectable()
-export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
+export class RefreshTokenStrategy extends PassportStrategy(
+    Strategy,
+    'jwt-refresh'
+) {
     constructor(
         private prisma: PrismaService,
         private configService: ConfigService
@@ -20,6 +24,7 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
         })
     }
 
+    // validate refresh token
     async validate(req: Request, payload: { sub: string, email: string }) {
         console.log("RefreshTokenStrategy.validate called");
         console.log("Paylod", { sub: payload.sub, email: payload.email });
@@ -32,7 +37,9 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
 
         const refreshToken = authHeader.replace('Bearer', '').trim()
         if (!refreshToken) {
-            throw new UnauthorizedException("Refresh token is empty after expiration")
+            throw new UnauthorizedException(
+                "Refresh token is empty after expiration"
+            )
         }
 
         const user = await this.prisma.user.findUnique({
@@ -49,7 +56,10 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
             throw new UnauthorizedException("Invalid refresh token")
         }
 
-        const refreshTokenMatches = await bcrypt.compare(refreshToken, user.refreshToken);
+        const refreshTokenMatches = await bcrypt.compare(
+            refreshToken,
+            user.refreshToken
+        );
         if (!refreshTokenMatches) {
             throw new UnauthorizedException("Invalid refresh does not match")
         }

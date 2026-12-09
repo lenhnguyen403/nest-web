@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { Role } from "../../../generated/prisma/index.js";
 import { ROLES_KEY } from "../decorators/role.decorator.js";
+import { Role } from "@prisma/client";
 
 @Injectable()
 export class RoleGuard implements CanActivate {

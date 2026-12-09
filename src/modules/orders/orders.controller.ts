@@ -8,9 +8,9 @@ import { CreateOrderDto } from './dto/create-order.dto.js';
 import { GetUser } from '../../common/decorators/get-user.decorator.js';
 import { OrderApiResponseDto, OrderResponseDto, PaginatedOrderResponseDto } from './dto/order-response.dto.js';
 import { Roles } from '../../common/decorators/role.decorator.js';
-import { Role } from '../../../generated/prisma/index.js';
 import { QueryOrderDto } from './dto/query-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
+import { Role } from '@prisma/client';
 
 @ApiTags('orders')
 @ApiBearerAuth('JWT-auth')
@@ -19,6 +19,7 @@ import { UpdateOrderDto } from './dto/update-order.dto.js';
 export class OrdersController {
     constructor(private readonly ordersService: OrdersService) { }
 
+    // Create orders
     @Post()
     @ModerateThrottle()
     @ApiOperation({ summary: 'Create a new order' })
@@ -42,7 +43,7 @@ export class OrdersController {
         return await this.ordersService.create(id, createOrderDto)
     }
 
-
+    // Get all orders
     @Get('admin/all')
     @Roles(Role.ADMIN)
     @RelaxedThrottle()
@@ -72,7 +73,7 @@ export class OrdersController {
         return await this.ordersService.findAllForAdmin(queryOrderDto)
     }
 
-
+    // User Get own orders
     @Get()
     @RelaxedThrottle()
     @ApiOperation({ summary: 'Get all orders for current user (paginated)' })
@@ -87,6 +88,7 @@ export class OrdersController {
         return await this.ordersService.findAll(id, query)
     }
 
+    // ADMIN: Get order by ID
     @Get('admin/:id')
     @Roles(Role.ADMIN)
     @RelaxedThrottle()
@@ -108,7 +110,7 @@ export class OrdersController {
         return await this.ordersService.findOne(id)
     }
 
-
+    //User: Get own order by id
     @Get(':id')
     @RelaxedThrottle()
     @ApiOperation({ summary: 'Get an order by ID for current user' })
@@ -119,7 +121,7 @@ export class OrdersController {
         return await this.ordersService.findOne(id, userId)
     }
 
-
+    // ADMIN update order
     @Patch('admin/:id')
     @Roles(Role.ADMIN)
     @ModerateThrottle()
@@ -133,7 +135,7 @@ export class OrdersController {
         return await this.ordersService.update(id, dto)
     }
 
-
+    // User: update own order
     @Patch(':id')
     @ModerateThrottle()
     @ApiOperation({ summary: 'Update your own order' })
@@ -150,7 +152,7 @@ export class OrdersController {
         return await this.ordersService.update(id, dto, userId)
     }
 
-
+    //Admin : Cancel an order
     @Delete('admin/:id')
     @Roles(Role.ADMIN)
     @ModerateThrottle()
@@ -162,9 +164,8 @@ export class OrdersController {
         return await this.ordersService.cancel(id)
     }
 
-
+    // User cancel own order
     @Delete(':id')
-    @Roles(Role.ADMIN)
     @ModerateThrottle()
     @ApiOperation({ summary: 'User cancel order by ID' })
     @ApiParam({ name: 'id', description: 'Order ID' })

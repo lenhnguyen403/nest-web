@@ -1,12 +1,29 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Req,
+    UseGuards
+} from '@nestjs/common';
+import {
+    ApiBearerAuth,
+    ApiBody,
+    ApiOperation,
+    ApiResponse,
+    ApiTags
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RoleGuard } from '../../common/guards/role.guard.js';
 import { UsersService } from './users.service.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import type { RequestWithUser } from '../../common/interfaces/request-with-user.interface.js';
 import { Roles } from '../../common/decorators/role.decorator.js';
-import { Role } from '../../../generated/prisma/index.js';
+import { Role } from '@prisma/client';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { GetUser } from '../../common/decorators/get-user.decorator.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -18,10 +35,9 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 export class UsersController {
     constructor(private readonly userService: UsersService) { }
 
+    //   Get current user profile
     @Get('me')
-    @ApiOperation({
-        summary: 'Get current user profile'
-    })
+    @ApiOperation({ summary: 'Get current user profile' })
     @ApiResponse({
         status: 200,
         description: 'The current user profile',
@@ -33,6 +49,7 @@ export class UsersController {
         return await this.userService.findOne(userId)
     }
 
+    // Get all users (for admin purposes)
     @Get()
     @Roles(Role.ADMIN)
     @ApiOperation({ summary: 'Get all users' })
@@ -46,6 +63,7 @@ export class UsersController {
         return await this.userService.findAll();
     }
 
+    // Get user by ID (for admin purposes)
     @Get(':id')
     @Roles(Role.ADMIN)
     @ApiOperation({ summary: 'Get user by ID' })
@@ -60,6 +78,7 @@ export class UsersController {
         return await this.userService.findOne(id)
     }
 
+    // Update current user profile
     @Patch('me')
     @ApiOperation({ summary: 'Update current user profile' })
     @ApiBody({ type: UpdateUserDto })
@@ -71,13 +90,13 @@ export class UsersController {
     @ApiResponse({ status: 401, description: 'Unauthorized' })
     @ApiResponse({ status: 409, description: 'Email already in use' })
     async updateProfile(
-        userId: string,
+        @GetUser('id') userId: string,
         @Body() updateUserDto: UpdateUserDto,
     ): Promise<UserResponseDto> {
         return await this.userService.update(userId, updateUserDto)
     }
 
-
+    // Change curren tuser password
     @Patch('me/password')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({ summary: "Change current user password" })
@@ -90,6 +109,7 @@ export class UsersController {
         return await this.userService.changePassword(userId, changePasswordDto)
     }
 
+    // Delete current user account
     @Delete('me')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({ summary: "Delete current user account" })
@@ -99,7 +119,7 @@ export class UsersController {
         return await this.userService.remove(id)
     }
 
-
+    // Delete user by ID (for admin purposes)
     @Delete(':id')
     @Roles(Role.ADMIN)
     @HttpCode(HttpStatus.OK)

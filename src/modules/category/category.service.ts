@@ -2,9 +2,9 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CategoryResponseDto } from './dto/category-response.dto.js';
-import { Category, Prisma } from '../../../generated/prisma/index.js';
 import { QueryCategoryDto } from './dto/query-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { Category, Prisma } from '@prisma/client';
 
 @Injectable()
 export class CategoryService {
@@ -22,7 +22,8 @@ export class CategoryService {
             where: { slug: categorySlug }
         })
 
-        if (existingCategory) throw new Error(`Category with this slug already exists: ${categorySlug}`)
+        if (existingCategory) 
+            throw new Error(`Category with this slug already exists: ${categorySlug}`)
 
         const category = await this.prisma.category.create({
             data: {
@@ -82,7 +83,8 @@ export class CategoryService {
         })
 
         return {
-            data: categories.map((category) => this.formatCategory(category, category._count.products)),
+            data: categories.map((category) => 
+                this.formatCategory(category, category._count.products)),
             meta: {
                 total,
                 page,
@@ -102,7 +104,8 @@ export class CategoryService {
             }
         })
 
-        if (!category) throw new NotFoundException('Category Not Found')
+        if (!category) 
+            throw new NotFoundException('Category Not Found')
 
         return this.formatCategory(category, Number(category._count.products))
     }
@@ -178,5 +181,4 @@ export class CategoryService {
 
         return { message: 'Category delete successfully' }
     }
-    // dang dung tai 4:22:51
 }

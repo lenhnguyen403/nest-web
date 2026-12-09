@@ -23,18 +23,25 @@ export class OrderApiResponseDto<T> {
 export class OrderItemResponseDto {
     @ApiProperty()
     id: string
+
     @ApiProperty()
     productId: string
+
     @ApiProperty()
     productName: string
+
     @ApiProperty()
     quantity: number
+
     @ApiProperty()
     price: number
+
     @ApiProperty()
     subtotal: number
+
     @ApiProperty()
     createdAt: Date
+
     @ApiProperty()
     updatedAt: Date
 }
@@ -60,6 +67,7 @@ export class OrderResponseDto {
 
     @ApiProperty()
     createdAt: Date
+    
     @ApiProperty()
     updatedAt: Date
 }

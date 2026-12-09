@@ -1,43 +1,31 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateProductDto } from './dto/create-product.dto.js';
-import { ProductResponseDto } from './dto/product-response.dts.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { Prisma, Product, Category } from '../../../generated/prisma/edge.js';
+import { CreateProductDto } from './dto/create-product.dto.js';
+import { Category, Prisma, Product } from '@prisma/client';
+import { ProductResponseDto } from './dto/product-response.dts.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
-
-type ProductWithCategory = Prisma.ProductGetPayload<{
-    include: { category: true }
-}>
 
 @Injectable()
 export class ProductsService {
     constructor(private prisma: PrismaService) { }
 
+    // Create product
     async create(createProductDto: CreateProductDto): Promise<ProductResponseDto> {
-        const existingProduct = await this.prisma.product.findUnique({
+        const existingSku = await this.prisma.product.findUnique({
             where: {
                 sku: createProductDto.sku
             }
         });
 
-        if (existingProduct) {
+        if (existingSku) {
             throw new ConflictException(`Product with SKU ${createProductDto.sku} already exists.`);
         }
 
         const product = await this.prisma.product.create({
             data: {
-                sku: createProductDto.sku,
-                name: createProductDto.name,
-                description: createProductDto.description,
-                stock: createProductDto.stock,
+                ...createProductDto,
                 price: new Prisma.Decimal(createProductDto.price),
-                imageUrl: createProductDto.imageUrl,
-                category: {
-                    connect: {
-                        id: createProductDto.categoryId,
-                    },
-                },
             },
             include: {
                 category: true
@@ -48,7 +36,7 @@ export class ProductsService {
     }
 
     private formatProduct(
-        product: ProductWithCategory,
+        product: Product & { category: Category },
     ): ProductResponseDto {
         return {
             ...product,
@@ -57,6 +45,7 @@ export class ProductsService {
         }
     }
 
+    // Get all product
     async findAll(queryDto: QueryProductDto): Promise<{
         data: ProductResponseDto[];
         meta: {
@@ -109,6 +98,7 @@ export class ProductsService {
         }
     }
 
+    // Get product by id
     async findOne(id: string): Promise<ProductResponseDto> {
         const product = await this.prisma.product.findUnique({
             where: { id },
@@ -119,6 +109,7 @@ export class ProductsService {
         return this.formatProduct(product);
     }
 
+    // Update product
     async update(id: string, updateProductDto: UpdateProductDto): Promise<ProductResponseDto> {
         const existingProduct = await this.prisma.product.findUnique({
             where: { id }
@@ -128,18 +119,18 @@ export class ProductsService {
             throw new NotFoundException('Product not found');
         }
 
-        if (updateProductDto && updateProductDto.sku !== existingProduct.sku) {
-            const productWithSameSku = await this.prisma.product.findUnique({
+        if (updateProductDto.sku && updateProductDto.sku !== existingProduct.sku) {
+            const skuTaken = await this.prisma.product.findUnique({
                 where: { sku: updateProductDto.sku }
             });
 
-            if (productWithSameSku) {
+            if (skuTaken) {
                 throw new ConflictException(`Product with SKU ${updateProductDto.sku} already exists.`);
             }
         }
 
         const updateData: any = { ...updateProductDto };
-        if (updateProductDto && updateProductDto.price !== undefined) {
+        if (updateProductDto.price !== undefined) {
             updateData.price = new Prisma.Decimal(updateProductDto.price);
         }
 
@@ -152,6 +143,7 @@ export class ProductsService {
         return this.formatProduct(updatedProduct);
     }
 
+    // Update product stock
     async updateStock(id: string, quantity: number): Promise<ProductResponseDto> {
         const product = await this.prisma.product.findUnique({
             where: { id }
@@ -170,8 +162,8 @@ export class ProductsService {
         return this.formatProduct(updatedProduct);
     }
 
+    // Remove a product
     async delete(id: string): Promise<{ message: string }> {
-
         const product = await this.prisma.product.findUnique({
             where: { id },
             include: { orderItems: true, cartItems: true }
@@ -179,7 +171,10 @@ export class ProductsService {
 
         if (!product) throw new NotFoundException('Product not found');
 
-        if (product.orderItems.length > 0) throw new BadRequestException('Cannot delete product in active orders.');
+        if (product.orderItems.length > 0)
+            throw new BadRequestException(
+                'Cannot delete product in active orders.'
+            );
 
         await this.prisma.product.delete({
             where: { id }
