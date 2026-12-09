@@ -57,6 +57,4 @@ export class CategoryResponseDto {
         description: 'The date and time when the category was updated'
     })
     updatedAt: Date
-
-    
 }

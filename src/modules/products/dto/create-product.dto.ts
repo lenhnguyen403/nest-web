@@ -64,11 +64,11 @@ export class CreateProductDto {
     @ApiProperty({
         description: 'Category ID',
         example: 'd483c0c9-5998-4f9f-84cf-39fc3367e765',
-        required: false
+        required: true
     })
     @IsString()
     @IsOptional()
-    categoryId?: string
+    categoryId: string
 
     @ApiProperty({
         description: 'Indicates whether the product is active or not',

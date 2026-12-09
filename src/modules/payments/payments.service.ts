@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { CreatePaymentIntentDto } from './dto/create-payment-intent.dto.js';
 import Stripe from 'stripe';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { PaymentStatus, Prisma } from '../../../generated/prisma/index.js';
+import { PaymentStatus, Prisma } from '@prisma/client';
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto.js';
 import { PaymentResponseDto } from './dto/payment-response.dto.js';
 
@@ -124,33 +124,6 @@ export class PaymentsService {
         }
     }
 
-    private mapToPaymentResponse(payment: {
-        id: string
-        orderId: string
-        userId: string
-        amount: Prisma.Decimal
-        currency: string
-        status: PaymentStatus
-        paymentMethod: string | null
-        transactionId: string | null
-        createdAt: Date
-        updatedAt: Date
-    }): PaymentResponseDto {
-        return {
-            id: payment.id,
-            orderId: payment.orderId,
-            userId: payment.userId,
-            currency: payment.currency,
-            amount: payment.amount.toNumber(),
-            status: payment.status,
-            paymentMethod: payment.paymentMethod,
-            transactionId: payment.transactionId,
-            createdAt: payment.createdAt,
-            updatedAt: payment.updatedAt
-        }
-    }
-
-
     async findAll(userId: string): Promise<{
         success: boolean
         data: PaymentResponseDto[]
@@ -201,4 +174,31 @@ export class PaymentsService {
             message: 'Payment retrieved successfully'
         }
     }
+
+    private mapToPaymentResponse(payment: {
+        id: string
+        orderId: string
+        userId: string
+        amount: Prisma.Decimal
+        currency: string
+        status: PaymentStatus
+        paymentMethod: string | null
+        transactionId: string | null
+        createdAt: Date
+        updatedAt: Date
+    }): PaymentResponseDto {
+        return {
+            id: payment.id,
+            orderId: payment.orderId,
+            userId: payment.userId,
+            currency: payment.currency,
+            amount: payment.amount.toNumber(),
+            status: payment.status,
+            paymentMethod: payment.paymentMethod,
+            transactionId: payment.transactionId,
+            createdAt: payment.createdAt,
+            updatedAt: payment.updatedAt
+        }
+    }
+
 }

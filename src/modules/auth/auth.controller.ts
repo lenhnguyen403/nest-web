@@ -1,4 +1,11 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    HttpCode,
+    HttpStatus,
+    Post,
+    UseGuards
+} from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { AuthResponseDto } from './dto/auth.response.dto.js';
@@ -12,6 +19,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
+    //   Register api
     @Post('register')
     @HttpCode(HttpStatus.CREATED)
     @ApiOperation({
@@ -39,6 +47,7 @@ export class AuthController {
         return await this.authService.register(registerDto)
     }
 
+    // Refresh access token
     @Post('refresh')
     @HttpCode(HttpStatus.OK)
     @UseGuards(RefreshTokenGuard)
@@ -64,6 +73,7 @@ export class AuthController {
         return await this.authService.refreshTokens(userId)
     }
 
+    // Logout user and invalidate refresh token
     @Post('logout')
     @HttpCode(HttpStatus.OK)
     @UseGuards(JwtAuthGuard)
@@ -89,6 +99,7 @@ export class AuthController {
         return { message: "Successfully logged out" }
     }
 
+    // Login API
     @Post('login')
     @HttpCode(HttpStatus.OK)
     @ApiOperation({
@@ -108,6 +119,7 @@ export class AuthController {
         status: 429,
         description: 'Too Many Requests. Rate limit exceeded',
     })
+    @HttpCode(HttpStatus.OK)
     async login(@Body() loginDto: LoginDto): Promise<AuthResponseDto> {
         return await this.authService.login(loginDto)
     }

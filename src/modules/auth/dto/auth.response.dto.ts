@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { Role } from "../../../../generated/prisma/index.js"
+import { Role } from "@prisma/client"
 
 export class AuthResponseDto {
     @ApiProperty({

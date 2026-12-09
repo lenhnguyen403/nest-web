@@ -1,15 +1,15 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { PaymentsService } from './payments.service.js';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { PaymentsService } from './payments.service.js';
 import { CreatePaymentIntentApiResponseDto, PaymentApiResponseDto } from './dto/payment-response.dto.js';
 import { CreatePaymentIntentDto } from './dto/create-payment-intent.dto.js';
 import { GetUser } from '../../common/decorators/get-user.decorator.js';
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto.js';
 
 @ApiTags('Payments')
-@Controller('payments')
 @UseGuards(JwtAuthGuard)
+@Controller('payments')
 @ApiBearerAuth('JWT-auth')
 export class PaymentsController {
     constructor(private readonly paymentService: PaymentsService) { }

@@ -4,17 +4,18 @@ import { ProductsService } from './products.service.js';
 import { RoleGuard } from '../../common/guards/role.guard.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { Roles } from '../../common/decorators/role.decorator.js';
-import { Role } from '../../../generated/prisma/index.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { ProductResponseDto } from './dto/product-response.dts.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
+import { Role } from '@prisma/client';
 
 @ApiTags('products')
 @Controller('products')
 export class ProductsController {
     constructor(private readonly productsService: ProductsService) { }
 
+    // Create
     @Post()
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)
@@ -32,17 +33,18 @@ export class ProductsController {
     })
     @ApiResponse({
         status: 403,
-        description: 'Forbidden.'
+        description: 'Forbidden - Admin role required'
     })
     async createProduct(@Body() createProductDto: CreateProductDto): Promise<ProductResponseDto> {
         return await this.productsService.create(createProductDto);
     }
 
+    // Get all products
     @Get()
     @ApiOperation({ summary: 'Get all products' })
     @ApiResponse({
         status: 200,
-        description: 'List of all products.',
+        description: 'List of all products with pagination.',
         schema: {
             type: 'object',
             properties: {
@@ -66,6 +68,7 @@ export class ProductsController {
         return await this.productsService.findAll(query);
     }
 
+    //Get product by id
     @Get(':id')
     @ApiOperation({ summary: 'Get a product by ID' })
     @ApiResponse({
@@ -81,6 +84,7 @@ export class ProductsController {
         return await this.productsService.findOne(id);
     }
 
+    // Update a product
     @Patch(':id')
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)
@@ -104,6 +108,7 @@ export class ProductsController {
         return await this.productsService.update(id, updateProductDto);
     }
 
+    // Update product stock
     @Patch(':id/stock')
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)
@@ -139,6 +144,7 @@ export class ProductsController {
         return await this.productsService.updateStock(id, quantity);
     }
 
+    // Remove a product
     @Delete(':id')
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)

@@ -4,17 +4,18 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nes
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RoleGuard } from '../../common/guards/role.guard.js';
 import { Roles } from '../../common/decorators/role.decorator.js';
-import { Role } from '../../../generated/prisma/index.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { CategoryResponseDto } from './dto/category-response.dto.js';
 import { QueryCategoryDto } from './dto/query-category.dto.js';
 import { UpdateCategoryDto } from './dto/update-category.dto.js';
+import { Role } from '@prisma/client';
 
 @ApiTags('categories')
 @Controller('categories')
 export class CategoryController {
     constructor(private readonly categoryService: CategoryService) { }
 
+    // Create a new category
     @Post()
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)
@@ -31,6 +32,7 @@ export class CategoryController {
         return await this.categoryService.create(createCategoryDto)
     }
 
+    // Get all categories
     @Get()
     @ApiOperation({ summary: 'Get all categories' })
     @ApiResponse({
@@ -59,7 +61,7 @@ export class CategoryController {
         return await this.categoryService.findAll(queryDto)
     }
 
-
+    // Get category by ID
     @Get(':id')
     @ApiOperation({ summary: 'Get category by ID' })
     @ApiResponse({
@@ -75,7 +77,7 @@ export class CategoryController {
         return await this.categoryService.findOne(id)
     }
 
-
+    // Get category by slug
     @Get('slug/:slug')
     @ApiOperation({ summary: 'Get category by slug' })
     @ApiResponse({
@@ -88,7 +90,7 @@ export class CategoryController {
         return await this.categoryService.findBySlug(slug)
     }
 
-
+    // Update category ( Admin only)
     @Patch(':id')
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)
@@ -114,6 +116,7 @@ export class CategoryController {
         return await this.categoryService.update(id, updateCategoryDto)
     }
 
+    // Delete category (Admin only)
     @Delete(':id')
     @UseGuards(JwtAuthGuard, RoleGuard)
     @Roles(Role.ADMIN)

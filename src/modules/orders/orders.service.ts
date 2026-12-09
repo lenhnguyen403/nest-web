@@ -1,10 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { OrderApiResponseDto, OrderResponseDto } from './dto/order-response.dto.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
-import { Order, OrderItem, OrderStatus, Product, User } from '../../../generated/prisma/index.js';
+import { OrderApiResponseDto, OrderResponseDto } from './dto/order-response.dto.js';
+import { Order, OrderItem, OrderStatus, Product, User } from '@prisma/client';
 import { QueryOrderDto } from './dto/query-order.dto.js';
-import { contains } from 'class-validator';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
 
 @Injectable()
@@ -216,8 +215,7 @@ export class OrdersService {
     }
 
     async findOne(id: string, userId?: string): Promise<OrderApiResponseDto<OrderResponseDto>> {
-        const where: any = {}
-
+        const where: any = { id }
         if (userId) where.userId = userId
 
         const order = await this.prisma.order.findFirst({

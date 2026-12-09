@@ -1,6 +1,6 @@
 generator client {
     provider = "prisma-client-js"
-    output   = "../generated/prisma"
+    // output   = "../generated/prisma"
 }
 
 datasource db {
@@ -44,7 +44,7 @@ model User {
     updatedAt DateTime @updatedAt
 
     @@index([email])
-    @@map("users")
+    @@map("users") // name of table
 }
 
 model Product {
@@ -58,35 +58,36 @@ model Product {
     isActive    Boolean @default(true)
 
     orderItems OrderItem[]
+    cartItems  CartItem[]
 
     categoryId String
     category   Category @relation(fields: [categoryId], references: [id])
 
-    createdAt  DateTime   @default(now())
-    updatedAt  DateTime   @updatedAt
-    cartItems  CartItem[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
     @@index([sku])
     @@index([categoryId])
     @@index([isActive])
-    @@map("product")
+    @@map("product") // name of table
 }
 
 model Category {
-    id          String    @id @default(uuid())
+    id          String  @id @default(uuid())
     name        String
     description String?
-    slug        String    @unique
+    slug        String  @unique
     imageUrl    String?
-    isActive    Boolean   @default(true)
-    products    Product[]
+    isActive    Boolean @default(true)
+
+    products Product[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
     @@index([slug])
     @@index([isActive])
-    @@map("category")
+    @@map("category") // name of table
 }
 
 model OrderItem {
@@ -106,6 +107,25 @@ model OrderItem {
     @@index([orderId])
     @@index([productId])
     @@map("order_items")
+}
+
+model CartItem {
+    id       String @id @default(uuid())
+    quantity Int    @default(1)
+
+    productId String
+    product   Product @relation(fields: [productId], references: [id])
+
+    cartId String
+    cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([cartId, productId])
+    @@index([cartId])
+    @@index([productId])
+    @@map("cart_items")
 }
 
 model Order {
@@ -149,25 +169,6 @@ model Cart {
 
     @@index([userId])
     @@map("carts")
-}
-
-model CartItem {
-    id       String @id @default(uuid())
-    quantity Int    @default(1)
-
-    productId String
-    product   Product @relation(fields: [productId], references: [id])
-
-    cartId String
-    cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
-
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    @@unique([cartId, productId])
-    @@index([cartId])
-    @@index([productId])
-    @@map("cart_items")
 }
 
 model Payment {

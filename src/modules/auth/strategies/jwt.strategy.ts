@@ -1,8 +1,9 @@
+// Jwt Strategy for auth requests
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
-import { PrismaService } from "../../../prisma/prisma.service.js";
 import { ConfigService } from "@nestjs/config";
 import { ExtractJwt, Strategy } from 'passport-jwt'
+import { PrismaService } from "../../../prisma/prisma.service.js";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {

@@ -56,7 +56,7 @@ async function bootstrap() {
       },
       'JWT-refresh'
     )
-    .addServer('http://localhost:3001', 'Development Server')
+    .addServer(`http://localhost:${process.env.PORT}`, 'Development Server')
     .addServer('https://nest-web-5sko.onrender.com', "Production Server")
     .build()
 
@@ -68,6 +68,7 @@ async function bootstrap() {
       operationsSorter: 'alpha',
     },
     customSiteTitle: 'API Documentation',
+    customfavIcon: 'https://nestjs.com/img/logo-small.svg',
     customCss: `
       .swagger-ui .topbar {display: none}
       .swagger-ui .info {margin: 50px, 0;}
@@ -75,7 +76,7 @@ async function bootstrap() {
     `
   })
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3001);
 }
 await bootstrap().catch(
   (error) => {

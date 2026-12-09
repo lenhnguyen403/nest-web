@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { Transform } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import { IsBoolean, IsNumber, IsOptional, IsString, Min } from "class-validator";
 
 export class QueryProductDto {
@@ -38,7 +38,7 @@ export class QueryProductDto {
         minimum: 1,
         default: 1
     })
-    @Transform(() => Number)
+    @Type(() => Number)
     @IsNumber()
     @Min(1)
     @IsOptional()
@@ -50,7 +50,7 @@ export class QueryProductDto {
         minimum: 1,
         default: 10
     })
-    @Transform(() => Number)
+    @Type(() => Number)
     @IsNumber()
     @Min(1)
     @IsOptional()

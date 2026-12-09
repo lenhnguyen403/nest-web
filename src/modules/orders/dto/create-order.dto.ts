@@ -16,7 +16,8 @@ class OrderItemDto {
     @ApiProperty({
         example: 49.99
     })
-    @IsNumber({ maxDecimalPlaces: 2 },
+    @IsNumber(
+        { maxDecimalPlaces: 2 },
         { message: 'Price must be a valid number (e.g., 49.99)' }
     )
     @Type(() => Number)
@@ -30,8 +31,8 @@ export class CreateOrderDto {
     @Type(() => OrderItemDto)
     items: OrderItemDto[];
 
-    @ApiProperty({required: false})
+    @ApiProperty({ required: false })
     @IsOptional()
     @IsString()
-    shippingAddress?: string;
+    shippingAddress: string;
 }

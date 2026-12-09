@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import {
+    ConflictException,
+    Injectable,
+    InternalServerErrorException,
+    UnauthorizedException
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { AuthResponseDto } from './dto/auth.response.dto.js';
@@ -6,15 +11,18 @@ import * as bcrypt from "bcrypt";
 import { randomBytes } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto.js';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
     private readonly SALT_ROUNDS = 12
     constructor(
         private prisma: PrismaService,
-        private jwtService: JwtService
+        private jwtService: JwtService,
+        private configService: ConfigService
     ) { }
 
+    //  Register a new user
     async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
         const { email, password, firstName, lastName } = registerDto
 
@@ -22,7 +30,8 @@ export class AuthService {
             where: { email }
         });
 
-        if (existingUser) throw new ConflictException("User with this email already exists")
+        if (existingUser)
+            throw new ConflictException("User with this email already exists")
 
         try {
             const hasedPassword = await bcrypt.hash(password, this.SALT_ROUNDS)
@@ -53,10 +62,13 @@ export class AuthService {
             }
         } catch (error) {
             console.error("Error during user registration:", error);
-            throw new InternalServerErrorException("An error occurred during registration");
+            throw new InternalServerErrorException(
+                "An error occurred during registration"
+            );
         }
     }
 
+    // Generate access and refresh tokens
     private async generateTokens(
         userId: string,
         email: string
@@ -64,13 +76,23 @@ export class AuthService {
         const payload = { sub: userId, email }
         const refreshId = randomBytes(16).toString('hex')
         const [accessToken, refreshToken] = await Promise.all([
-            this.jwtService.signAsync(payload, { expiresIn: '15m' }),
-            this.jwtService.signAsync({ ...payload, refreshId }, { expiresIn: '7d' }),
+            this.jwtService.signAsync(payload, {
+                expiresIn: '15m',
+                secret: this.configService.get<string>('JWT_SECRET')
+            }),
+            this.jwtService.signAsync(
+                { ...payload, refreshId },
+                {
+                    expiresIn: '7d',
+                    secret: this.configService.get<string>('JWT_REFRESH_TOKEN')
+                },
+            ),
         ]);
 
         return { accessToken, refreshToken }
     }
 
+    // Update refresh token in the database
     async updateRefreshToken(
         userId: string,
         refreshToken: string
@@ -81,6 +103,7 @@ export class AuthService {
         })
     }
 
+    // Refresh access token
     async refreshTokens(userId: string): Promise<AuthResponseDto> {
         const user = await this.prisma.user.findUnique({
             where: { id: userId },
@@ -103,7 +126,7 @@ export class AuthService {
         return { ...tokens, user }
     }
 
-
+    // Log out
     async logout(userId: string): Promise<void> {
         await this.prisma.user.update({
             where: { id: userId },
@@ -111,6 +134,7 @@ export class AuthService {
         })
     }
 
+    // Login
     async login(loginDto: LoginDto): Promise<AuthResponseDto> {
         const { email, password } = loginDto
 

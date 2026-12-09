@@ -6,7 +6,6 @@ export class PaymentResponseDto {
     })
     id: string
 
-
     @ApiProperty({
         example: 'order-123'
     })

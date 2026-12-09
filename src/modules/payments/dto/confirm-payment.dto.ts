@@ -7,5 +7,5 @@ export class ConfirmPaymentDto {
 
     @IsNotEmpty()
     @IsString()
-    orderId:string
+    orderId: string
 }
